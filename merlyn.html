@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Weather Podcast</title>
+
+    <style>
+        body {
+            background-color: lightblue;
+            font-family: Arial;
+            text-align: center;
+        }
+
+        .box {
+            background: white;
+            width: 350px;
+            margin: 50px auto;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        button {
+            background: blue;
+            color: white;
+            padding: 10px;
+            border: none;
+            cursor: pointer;
+        }
+
+        #result {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="box">
+
+        <h1>Weather Podcast</h1>
+
+        <p>Know Your Today's Weather</p>
+
+        <input type="text" id="place"
+               placeholder="Enter city">
+
+        <button onclick="showWeather()">Search</button>
+
+        <div id="result">
+            Weather details will appear here.
+        </div>
+
+    </div>
+
+    <script>
+
+        function showWeather() {
+
+            let city = document.getElementById("place").value;
+
+            fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(city) + "&count=1")
+
+            .then(response => response.json())
+
+            .then(locationData => {
+
+                if (!locationData.results) {
+                    throw new Error("City not found");
+                }
+
+                let latitude = locationData.results[0].latitude;
+                let longitude = locationData.results[0].longitude;
+
+                return fetch(
+                    "https://api.open-meteo.com/v1/forecast?latitude="
+                    + latitude +
+                    "&longitude=" + longitude +
+                    "&current=temperature_2m,wind_speed_10m"
+                );
+
+            })
+
+            .then(response => response.json())
+
+            .then(weatherData => {
+
+                let temp = weatherData.current.temperature_2m;
+                let wind = weatherData.current.wind_speed_10m;
+
+                document.getElementById("result").innerHTML =
+                    "<h2>Weather Report</h2>" +
+                    "<p>Temperature: " + temp + " °C</p>" +
+                    "<p>Wind Speed: " + wind + " km/h</p>" +
+                    "<p>Thank you for listening!</p>";
+
+            })
+
+            .catch(error => {
+
+                document.getElementById("result").innerHTML =
+                    "Error: " + error.message;
+
+            });
+
+        }
+
+    </script>
+
+</body>
+</html>
